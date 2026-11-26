@@ -93,3 +93,46 @@ export async function createProduct(req, res) {
         if (db) await db.close()
     }
 }
+
+export async function deleteProduct(req, res) {
+    let db
+
+    try {
+        const id = Number(req.params.id)
+        
+        if (!Number.isInteger(id) || id <= 0) {
+            res.status(400).json({
+                error: 'Bad request',
+                message: 'Invalid id'
+            })
+            return
+        }
+        
+        db = await getDBConnection()
+        
+        const result = await db.run(`
+            DELETE FROM products WHERE id = ?    
+        `, [id])
+
+        if (result.changes === 0) {
+            res.status(404).json({
+                error: 'Not found',
+                message: 'No product matches the id provided'
+            })
+            return
+        }
+
+        res.json({
+            message: 'Product deleted'
+        })
+
+    } catch(err) {
+        console.error('Error deleting the product: ', err.message)
+        res.status(500).json({
+            error: 'Database error',
+            message: 'Failed to delete product'
+        })
+    } finally {
+        if (db) await db.close()
+    }
+}
